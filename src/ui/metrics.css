@@ -1,0 +1,550 @@
+﻿/* =====================================================================
+   ðŸŽ¯ STYLE GLOBAL DES METRICS (st.metric)
+   -> look "recap"-like, modifiable via variables
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   VARIABLES GLOBALES DE COULEUR
+   C'est ICI qu'il faut modifier les couleurs en priorite : tout le reste
+   du fichier reutilise ces variables via var(--nom-variable). Changer une
+   valeur ici la change partout ou elle est utilisee, sans avoir a chasser
+   chaque regle une par une.
+   --------------------------------------------------------------------- */
+:root {
+    --app-bg: #eef2f7;            /* fond general de l'appli (derriere les cartes) */
+    --panel-bg: #ffffff;          /* fond des cartes/panneaux (blanc) */
+    --panel-bg-soft: #acbce0;     /* fond legerement gris (ex: barre laterale) */
+    --panel-border: #d7dee8;      /* couleur des bordures de cartes/panneaux */
+    --text-main: #1f2937;         /* couleur du texte principal (presque noir) */
+    --text-muted: #64748b;        /* couleur du texte secondaire/gris (labels, captions) */
+    --accent: #2563eb;            /* couleur d'accent (bleu) : liens, focus, boutons */
+    --accent-strong: #1d4ed8;     /* variante plus foncee de l'accent (hover/actif) */
+    --success: #16a34a;           /* vert : etats "OK"/positifs (pas utilise partout, dispo si besoin) */
+    --warning: #b45309;           /* orange : etats d'alerte */
+    --danger: #b91c1c;            /* rouge : etats d'erreur/anomalie */
+    --danger-bg: #fee2e2;         /* fond rouge clair associe a --danger */
+    --warning-bg: #fef3c7;        /* fond orange clair associe a --warning */
+    /* Ces 6 variables ci-dessous pilotent SPECIFIQUEMENT le "bloc or"
+       (voir plus bas "Gold block") : cartes de metriques liees au cours
+       de l'or / caratage / perte, affichees apres le marqueur
+       .gold-metrics-anchor dans la page. */
+    --metric-bg: var(--panel-bg);      /* fond des cartes du bloc or */
+    --metric-border: var(--panel-border); /* bordure des cartes du bloc or */
+    --metric-radius: 12px;             /* arrondi des coins des cartes du bloc or */
+    --metric-padding: 12px 14px;       /* espace interieur des cartes du bloc or */
+    --metric-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 18px rgba(15, 23, 42, 0.06); /* ombre portee des cartes du bloc or */
+    --metric-title: var(--text-muted); /* couleur du libelle (titre) dans une carte du bloc or */
+    --metric-value: var(--text-main);  /* couleur de la valeur chiffree dans une carte du bloc or */
+    --metric-delta: #64748b;           /* couleur du delta (variation) dans une carte du bloc or */
+}
+
+/* =====================================================================
+   THEME GLOBAL STREAMLIT
+   Habillage de fond de toute l'application (page, sidebar, header) et
+   couleur de texte par defaut. C'est ici qu'il faut regarder si tu veux
+   changer le fond general de l'appli ou de la barre laterale.
+   ===================================================================== */
+
+/* Fond + couleur de texte de la page entiere */
+html,
+body,
+[data-testid="stAppViewContainer"],
+.stApp {
+    background: var(--app-bg) !important;
+    color: var(--text-main) !important;
+}
+
+/* Fond + texte de la zone de contenu principale (sous le header) */
+[data-testid="stAppViewContainer"] > .main,
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+.block-container {
+    background: var(--app-bg) !important;
+    color: var(--text-main) !important;
+}
+
+/* Fond du bandeau en haut de page (header) */
+[data-testid="stHeader"],
+header[data-testid="stHeader"],
+[data-testid="stToolbar"] {
+    background: var(--panel-bg) !important;
+}
+
+/* Fond + texte de la barre laterale (menu de navigation entre les pages) */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div,
+section[data-testid="stSidebar"],
+[data-testid="stSidebarContent"],
+[data-testid="stSidebarUserContent"] {
+    background: var(--panel-bg-soft) !important;
+    color: var(--text-main) !important;
+}
+
+/* Couleur des lignes de separation (<hr>) dans la barre laterale */
+[data-testid="stSidebar"] hr {
+    border-color: var(--panel-border) !important;
+}
+
+/* Par defaut, titres/texte heritent de la couleur du parent (pas de couleur fixe ici) */
+h1, h2, h3, h4, h5, h6,
+p, span, label, div {
+    color: inherit;
+}
+
+/* Texte des blocs de texte Streamlit (st.markdown, st.write...) */
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stCaptionContainer"] {
+    color: var(--text-main);
+}
+
+/* Texte des st.caption (legendes/petites notes grisees) */
+[data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    color: var(--text-muted) !important;
+}
+
+/* Fond/bordure/texte des champs de saisie : listes deroulantes, champs
+   texte, dates, nombres, et zone de depot de fichier */
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div,
+div[data-baseweb="textarea"] > div,
+[data-testid="stDateInput"] input,
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input,
+[data-testid="stFileUploader"] section {
+    background: var(--panel-bg) !important;
+    border-color: var(--panel-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* Couleur du texte tape par l'utilisateur dans les champs */
+input,
+textarea,
+div[data-baseweb="select"] span {
+    color: var(--text-main) !important;
+}
+
+/* Couleur du texte "placeholder" (indication grisee avant saisie) */
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted) !important;
+}
+
+/* Arrondi de la zone de depot de fichier (glisser-deposer) */
+[data-testid="stFileUploader"] section {
+    border-radius: 10px !important;
+}
+
+/* Style des messages d'alerte (st.info/st.warning/st.error generiques) :
+   ce bloc est ecrase par la version plus bas dans "FORMULAIRES / IMPORT"
+   (meme selecteur redefini avec d'autres couleurs) */
+[data-testid="stAlert"] {
+    background: #e0ecff !important;
+    border: 1px solid #bfd3ff !important;
+    color: var(--text-main) !important;
+    border-radius: 10px !important;
+}
+
+/* Liens de navigation entre pages (menu lateral) : etat normal */
+div[data-testid="stPageLink"] a,
+[data-testid="stSidebarNav"] a {
+    color: var(--text-main) !important;
+    border-radius: 8px !important;
+}
+
+/* Liens de navigation : au survol de la souris */
+div[data-testid="stPageLink"] a:hover,
+[data-testid="stSidebarNav"] a:hover {
+    background: #e5edff !important;
+    color: #1e3a8a !important;
+}
+
+/* Liens de navigation : page actuellement affichee (mise en surbrillance) */
+div[data-testid="stPageLink"] a[aria-current="page"],
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+}
+
+/* =====================================================================
+   FORMULAIRES / IMPORT
+   Style des titres, champs de saisie, zone d'upload et boutons "normaux"
+   (pas les boutons d'export/action primaire, geres plus bas). C'est ici
+   qu'il faut aller pour changer l'apparence des formulaires de check
+   (fournisseur, cours or, upload de fichier...).
+   ===================================================================== */
+
+/* Espace en haut de chaque page (sous le header) */
+.block-container {
+    padding-top: 2.25rem !important;
+}
+
+/* Titre principal de page (st.title) */
+h1 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    margin-bottom: 1.2rem !important;
+}
+
+/* Sous-titres (st.header/st.subheader) */
+h2, h3 {
+    color: #1e293b !important;
+    font-weight: 750 !important;
+    letter-spacing: -0.01em !important;
+}
+
+/* Libelle au-dessus d'un champ de formulaire (ex: "Fournisseur", "Cours or") */
+[data-testid="stWidgetLabel"] label,
+[data-testid="stWidgetLabel"] p {
+    color: #334155 !important;
+    font-weight: 650 !important;
+    font-size: 0.88rem !important;
+}
+
+/* Apparence "au repos" des champs de saisie du formulaire (listes
+   deroulantes, texte, date, nombre) : hauteur, fond, bordure, ombre */
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div,
+div[data-baseweb="textarea"] > div,
+[data-testid="stDateInput"] input,
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input {
+    min-height: 42px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Bordure des champs au survol de la souris */
+div[data-baseweb="select"] > div:hover,
+div[data-baseweb="input"] > div:hover,
+div[data-baseweb="textarea"] > div:hover,
+[data-testid="stDateInput"] input:hover,
+[data-testid="stTextInput"] input:hover,
+[data-testid="stNumberInput"] input:hover {
+    border-color: #94a3b8 !important;
+}
+
+/* Bordure + halo bleu des champs quand ils sont selectionnes (focus) */
+div[data-baseweb="select"] > div:focus-within,
+div[data-baseweb="input"] > div:focus-within,
+div[data-baseweb="textarea"] > div:focus-within,
+[data-testid="stDateInput"] input:focus,
+[data-testid="stTextInput"] input:focus,
+[data-testid="stNumberInput"] input:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+}
+
+/* Zone de glisser-deposer de fichier : apparence "au repos" (bordure en
+   pointilles) */
+[data-testid="stFileUploader"] section {
+    min-height: 74px !important;
+    background: #f8fafc !important;
+    border: 1px dashed #94a3b8 !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Zone de glisser-deposer : apparence au survol (fichier glisse au-dessus) */
+[data-testid="stFileUploader"] section:hover {
+    background: #eff6ff !important;
+    border-color: #2563eb !important;
+}
+
+/* Texte d'aide dans la zone d'upload (ex: "Drag and drop file here") */
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span {
+    color: #64748b !important;
+}
+
+/* Boutons standards (st.button) : apparence "au repos" */
+div[data-testid="stButton"] > button {
+    border-radius: 10px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    font-weight: 650 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Boutons standards : au survol de la souris */
+div[data-testid="stButton"] > button:hover {
+    border-color: #2563eb !important;
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
+}
+
+/* Messages d'alerte (st.info/st.warning/st.error) : cette regle ECRASE
+   celle du meme nom plus haut dans "THEME GLOBAL STREAMLIT" (le CSS
+   applique toujours la derniere regle definie a selecteur egal). C'est
+   donc CETTE version-ci qui est realmente utilisee a l'affichage. */
+[data-testid="stAlert"] {
+    background: #eef4ff !important;
+    border: 1px solid #c7d7fe !important;
+    color: #1e3a8a !important;
+    border-radius: 12px !important;
+}
+
+/* Force la couleur de texte a l'interieur des messages d'alerte (titre,
+   corps du message, etc.) */
+[data-testid="stAlert"] * {
+    color: #1e3a8a !important;
+}
+
+/* =====================================================================
+   METRIQUES GENERIQUES (st.metric / kpi_card_recap standard)
+   S'applique a TOUTES les cartes de metrique de l'appli PAR DEFAUT,
+   sauf celles apres le marqueur .gold-metrics-anchor (voir bloc
+   "Gold block" juste apres, qui les redefinit avec ses propres reglages).
+   ===================================================================== */
+
+/* Carte : fond, bordure, arrondi, espace interieur, ombre, marge */
+[data-testid="metric-container"] {
+    background-color: var(--panel-bg) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    box-shadow: var(--metric-shadow) !important;
+    margin: 10px 0 !important;
+    text-align: center !important;
+}
+
+/* Empile le libelle et la valeur verticalement, centres */
+[data-testid="metric-container"] > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Libelle (titre) de la metrique */
+[data-testid="metric-container"] label {
+    font-size: 0.75rem !important;
+    color: var(--text-muted) !important;
+    text-align: center !important;
+}
+
+/* Valeur chiffree principale de la metrique */
+[data-testid="stMetricValue"] {
+    font-size: 1.2rem !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    width: 100%;
+}
+
+/* Delta (petite variation, ex: +5% affiche sous la valeur) */
+[data-testid="stMetricDelta"] {
+    font-size: 0.75rem !important;
+    text-align: center !important;
+    width: 100%;
+}
+
+/* =====================================================================
+   "GOLD BLOCK" : style dedie aux cartes de metrique liees a l'or
+   (cours or, caratage, perte...). Ces regles ne s'appliquent QU'AUX
+   cartes de metrique qui apparaissent APRES un element invisible portant
+   la classe "gold-metrics-anchor" dans le code Python (c'est cet element
+   qui sert de repere/marqueur). Utilise les variables --metric-*
+   definies tout en haut du fichier (:root) : modifie ces variables pour
+   changer l'apparence de ce bloc precis sans toucher aux autres cartes.
+   ===================================================================== */
+
+/* Carte du bloc or : fond, bordure, arrondi, espace interieur, ombre */
+div:has(.gold-metrics-anchor) [data-testid="metric-container"],
+.gold-metrics-anchor ~ div [data-testid="metric-container"] {
+    background-color: var(--metric-bg) !important;
+    border: 1px solid var(--metric-border) !important;
+    border-radius: var(--metric-radius) !important;
+    padding: var(--metric-padding) !important;
+    box-shadow: var(--metric-shadow) !important;
+    margin: 8px 0 !important;
+    text-align: center !important;
+}
+
+/* Carte du bloc or : libelle aligne a gauche (contrairement au bloc
+   generique ci-dessus qui centre tout) */
+div:has(.gold-metrics-anchor) [data-testid="metric-container"] > div,
+.gold-metrics-anchor ~ div [data-testid="metric-container"] > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+}
+
+/* Carte du bloc or : style du libelle (titre) */
+div:has(.gold-metrics-anchor) [data-testid="metric-container"] label,
+.gold-metrics-anchor ~ div [data-testid="metric-container"] label {
+    font-size: 0.78rem !important;
+    color: var(--metric-title) !important;
+    text-align: left !important;
+    letter-spacing: 0.2px;
+}
+
+/* Carte du bloc or : style de la valeur chiffree */
+div:has(.gold-metrics-anchor) [data-testid="stMetricValue"],
+.gold-metrics-anchor ~ div [data-testid="stMetricValue"] {
+    font-size: 1.25rem !important;
+    font-weight: 600 !important;
+    color: var(--metric-value) !important;
+    text-align: center !important;
+    width: 100%;
+}
+
+/* Carte du bloc or : style du delta (variation) */
+div:has(.gold-metrics-anchor) [data-testid="stMetricDelta"],
+.gold-metrics-anchor ~ div [data-testid="stMetricDelta"] {
+    font-size: 0.72rem !important;
+    text-align: center !important;
+    color: var(--metric-delta) !important;
+    width: 100%;
+}
+
+
+/* =====================================================================
+   STYLE DES TABLEAUX (st.dataframe / st.data_editor)
+   ===================================================================== */
+
+/* Cellules du tableau : contenu centre horizontalement et verticalement */
+[data-testid="stDataFrame"] table td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Cellules d'en-tete (version "table" classique) */
+[data-testid="stDataFrame"] table th {
+    text-align: center !important;
+    color: #111827 !important;
+    font-weight: 700 !important;
+}
+
+/* En-tetes de colonnes (version grille interactive Streamlit, avec
+   redimensionnement) : texte en gras, fonce */
+[data-testid="stDataFrame"] [role="columnheader"],
+[data-testid="stDataFrame"] [data-testid="stDataFrameResizableHeader"],
+[data-testid="stDataFrame"] [data-testid="stDataFrameColumnHeader"],
+[data-testid="stDataEditor"] [role="columnheader"],
+[data-testid="stDataEditor"] [data-testid="stDataFrameResizableHeader"],
+[data-testid="stDataEditor"] [data-testid="stDataFrameColumnHeader"] {
+    color: #111827 !important;
+    font-weight: 700 !important;
+}
+
+/* Meme chose mais applique aussi a tout contenu imbrique dans l'en-tete
+   (icones, texte enveloppe dans des sous-elements) */
+[data-testid="stDataFrame"] [role="columnheader"] *,
+[data-testid="stDataFrame"] [data-testid="stDataFrameResizableHeader"] *,
+[data-testid="stDataFrame"] [data-testid="stDataFrameColumnHeader"] *,
+[data-testid="stDataEditor"] [role="columnheader"] *,
+[data-testid="stDataEditor"] [data-testid="stDataFrameResizableHeader"] *,
+[data-testid="stDataEditor"] [data-testid="stDataFrameColumnHeader"] * {
+    color: #111827 !important;
+    font-weight: 700 !important;
+}
+
+/* ===== Expander (st.expander, ex: "Voir le detail") : fond et arrondi,
+   sur le conteneur global, la balise <details> et l'en-tete <summary> ===== */
+[data-testid="stExpander"] {
+    background-color: var(--panel-bg) !important;
+    border: 1px solid var(--panel-border) !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stExpander"] details {
+    background-color: var(--panel-bg) !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stExpander"] summary {
+    background-color: var(--panel-bg) !important;
+    border-radius: 12px !important;
+}
+
+/* =====================================================================
+   STYLE DES BOUTONS D'EXPORT (st.download_button)
+   Boutons bleu clair utilises pour telecharger un fichier (export Excel...).
+   ===================================================================== */
+
+/* Etat "au repos" */
+div[data-testid="stDownloadButton"] > button {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px !important;
+    padding: 0.20rem 1rem !important;
+    border: 1px solid #93c5fd !important;
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.10) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease !important;
+}
+
+/* Au survol de la souris : leger effet de "soulevement" */
+div[data-testid="stDownloadButton"] > button:hover {
+    border-color: var(--accent) !important;
+    background: #dbeafe !important;
+    color: #1e40af !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.14) !important;
+}
+
+/* Pendant le clic (bouton enfonce) */
+div[data-testid="stDownloadButton"] > button:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12) !important;
+}
+
+/* Selectionne au clavier (accessibilite) : halo bleu au lieu du contour par defaut */
+div[data-testid="stDownloadButton"] > button:focus,
+div[data-testid="stDownloadButton"] > button:focus-visible {
+    outline: none !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 0.18rem rgba(37, 99, 235, 0.16), 0 8px 18px rgba(37, 99, 235, 0.12) !important;
+}
+
+/* =====================================================================
+   BOUTON PRIMAIRE D'ACTION
+   Bouton bleu plein (st.button(..., type="primary")), utilise pour
+   l'action principale d'une page (ex: "Valider le check", "Lancer").
+   ===================================================================== */
+
+/* Etat "au repos" */
+div[data-testid="stButton"] > button[kind="primary"] {
+    min-height: 48px;
+    border-radius: 12px !important;
+    padding: 0.3rem 1rem !important;
+    border: 1px solid #2563eb !important;
+    background: #2563eb !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18) !important;
+}
+
+/* Au survol de la souris */
+div[data-testid="stButton"] > button[kind="primary"]:hover {
+    border-color: #1d4ed8 !important;
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22) !important;
+}
+
+/* Pendant le clic (bouton enfonce) */
+div[data-testid="stButton"] > button[kind="primary"]:active {
+    transform: translateY(0);
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.16) !important;
+}
+
+/* Selectionne au clavier (accessibilite) */
+div[data-testid="stButton"] > button[kind="primary"]:focus,
+div[data-testid="stButton"] > button[kind="primary"]:focus-visible {
+    outline: none !important;
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 0 0 0.18rem rgba(37, 99, 235, 0.18), 0 8px 18px rgba(37, 99, 235, 0.14) !important;
+}
+
