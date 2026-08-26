@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from src.models.control_models import ErpOrderLine, InvoiceLine, LigneControle, LigneRecalcul, Statut
 from src.rules.control_rules import (
+    cours_or_gramme_eur,
     determine_statut,
     determine_statut_recalcul,
     evaluate_ecart_pct,
@@ -65,6 +66,9 @@ def verify_recalcul(
             continue
 
         poids_unitaire = invoice_line.poids_g / invoice_line.quantite
+        valeur_matiere = round(
+            poids_unitaire * cours_or_gramme_eur(cours_or_once_usd, caratage_pour_mille), 2
+        )
         prix_recalcule = recalculer_prix_unitaire(
             poids_unitaire_g=poids_unitaire,
             caratage_pour_mille=caratage_pour_mille,
@@ -77,6 +81,9 @@ def verify_recalcul(
         lignes.append(
             LigneRecalcul(
                 reference=invoice_line.reference,
+                poids_unitaire_g=poids_unitaire,
+                valeur_matiere_eur=valeur_matiere,
+                facon_eur=erp_line.facon_attendue_eur,
                 prix_declare=invoice_line.prix_unitaire,
                 prix_recalcule=prix_recalcule,
                 ecart_pct=ecart_pct,

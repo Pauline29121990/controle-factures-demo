@@ -14,9 +14,9 @@ import streamlit as st
 
 DISPLAY_EPSILON_2_DEC = 0.005
 
-COLOR_PANEL = "#ffffff"
+COLOR_PANEL = "#F4F7FB"
 COLOR_PANEL_SOFT = "#dbdddf"
-COLOR_BORDER = "#d7dee8"
+COLOR_BORDER = "#1B0F0F"
 COLOR_TEXT = "#1f2937"
 COLOR_MUTED = "#64748b"
 COLOR_INFO = "#2563eb"
@@ -24,7 +24,12 @@ COLOR_SUCCESS = "#16a34a"
 COLOR_WARNING = "#b45309"
 COLOR_DANGER = "#b91c1c"
 COLOR_DANGER_BG = "#fee2e2"
-
+COLOR_SUCCESS_KPI = "#05DD3B"
+COLOR_END_KPI = "#094CDB"
+COLOR_WARNING_KPI ="#F4F7FB"
+COLOR_SUCCESS_TEXT = "#aadbaa"
+COLOR_END_TEXT = "#A6B5D4"
+COLOR_WARNING_TEXT ="#DC2626"
 
 def apply_global_theme() -> None:
     css_path = Path(__file__).resolve().parent / "metrics.css"
@@ -34,87 +39,56 @@ def apply_global_theme() -> None:
 
 # === CARTES DE KPI ===============================================================
 
-def kpi_card_recap(col, title, value, delta_text, delta_color) -> None:
+
+def kpi_card_recap_small(col, title, value, subtitle="", card_bg=None, value_color=None) -> None:
     with col:
         html = f"""
-        <div style="background-color:{COLOR_PANEL}; padding:16px; border-radius:12px; border:1px solid {COLOR_BORDER}; text-align:center;">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title}</div>
-        <div style="font-size:18px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value}</div>
-        <div style="font-size:12px; margin-top:8px; color:{delta_color}; font-weight:600;">{delta_text}</div>
-        </div>
-        """
-        st.markdown(html, unsafe_allow_html=True)
-
-
-def kpi_card_recap_small(col, title, value, subtitle="") -> None:
-    with col:
-        html = f"""
-        <div style="background-color:{COLOR_PANEL}; padding:16px; border-radius:12px; border:1px solid {COLOR_BORDER}; text-align:center;">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title}</div>
-        <div style="font-size:18px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value}</div>
+        <div style="background-color:{card_bg or COLOR_PANEL}; padding:8px; border-radius:8px; border:0,2px solid {COLOR_BORDER}; text-align:center;">
+        <div style="font-size:18px; color:{COLOR_BORDER}; font-weight:600;">{title}</div>
+        <div style="font-size:20px; color:{value_color or COLOR_TEXT}; font-weight:800; margin-top:4px;">{value}</div>
         <div style="font-size:12px; margin-top:8px; color:{COLOR_INFO}; font-weight:600;">{subtitle}</div>
         </div>
         """
         st.markdown(html, unsafe_allow_html=True)
 
 
-def kpi_card_compa2(col, title1, title2, value1, value2, delta_text="", delta_color="#9ca3af") -> None:
+def kpi_card_compa2(col, title1, title2, value1, value2, delta_text="", delta_color="#9ca3af", icon_name=None) -> None:
     with col:
         delta_html = (
-            f'<div style="font-size:12px; margin-top:8px; color:{delta_color}; font-weight:600; text-align:center;">{delta_text}</div>'
+            f'<div style="font-size:15px; margin-top:8px; color:{delta_color}; font-weight:600; text-align:center;">{delta_text}</div>'
             if delta_text
             else ""
         )
+        if icon_name:
+            bg_color, fg_color, paths = _ICON_KPI_STYLES.get(icon_name, ("#e8f0fe", COLOR_INFO, ""))
+            icon_svg = (
+                f'<svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="{fg_color}" '
+                f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>'
+            )
+            icon_html = f'<div style="width:38px;height:38px;border-radius:50%;background:{bg_color};display:flex;align-items:center;justify-content:center;margin-bottom:10px;">{icon_svg}</div>'
+        else:
+            icon_html = ""
+
         html = f"""
-        <div style="background-color:{COLOR_PANEL}; padding:16px; border-radius:12px; border:1px solid {COLOR_BORDER};">
+        <div style="background-color:{COLOR_PANEL}; padding:16px; border-radius:8px; border:0px solid {COLOR_BORDER};">
+        {icon_html}
         <div style="display:flex;justify-content:space-between;text-align:center;line-height:1.1;">
         <div style="flex:1;border-right:1px solid {COLOR_BORDER};">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title1}</div>
-        <div style="font-size:18px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value1}</div>
+        <div style="font-size:22px; color:{COLOR_MUTED}; font-weight:600;">{title1}</div>
+        <div style="font-size:22px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value1}</div>
         </div>
         <div style="flex:1;">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title2}</div>
-        <div style="font-size:18px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value2}</div>
+        <div style="font-size:22px; color:{COLOR_MUTED}; font-weight:600;">{title2}</div>
+        <div style="font-size:22px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value2}</div>
         </div>
         </div>
         {delta_html}
         </div>
         """
+        
         st.markdown(html, unsafe_allow_html=True)
 
 
-def kpi_card_compa3(col, title1, title2, title3, value1, value2, value3) -> None:
-    with col:
-        html = f"""
-        <div style="background-color:{COLOR_PANEL}; padding:16px; border-radius:12px; border:1px solid {COLOR_BORDER};min-height:95px;display:flex;align-items:center;">
-        <div style="display:flex;width:100%;text-align:center;line-height:1.1;">
-        <div style="flex:1;border-right:1px solid {COLOR_BORDER};">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title1}</div>
-        <div style="font-size:18px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value1}</div>
-        </div>
-        <div style="flex:1;border-right:1px solid {COLOR_BORDER};">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title2}</div>
-        <div style="font-size:18px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value2}</div>
-        </div>
-        <div style="flex:1;">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title3}</div>
-        <div style="font-size:18px; color:{COLOR_TEXT}; font-weight:700; margin-top:4px;">{value3}</div>
-        </div>
-        </div>
-        </div>
-        """
-        st.markdown(html, unsafe_allow_html=True)
-
-
-def kpi_card_ecart(col, title, value, value_color=COLOR_TEXT) -> None:
-    with col:
-        html = f"""
-        <div style="background-color:{COLOR_PANEL}; padding:16px; border-radius:12px; border:1px solid {COLOR_BORDER}; text-align:center;min-height:95px;display:flex;align-items:center;justify-content:center;flex-direction:column;">
-        <div style="font-size:18px; color:{COLOR_MUTED}; font-weight:600;">{title}</div>
-        <div style="font-size:18px; color:{value_color}; font-weight:700; margin-top:4px;">{value}</div>
-        </div>
-        """
-        st.markdown(html, unsafe_allow_html=True)
 
 
 _ICON_KPI_STYLES = {
@@ -135,7 +109,7 @@ def render_icon_kpi_card(col, title, value, subtitle, icon_name, value_color=Non
         f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>'
     )
     html = (
-        f'<div style="background:{card_bg or COLOR_PANEL};border:1px solid {COLOR_BORDER};border-radius:14px;padding:18px;">'
+        f'<div style="background:{card_bg or COLOR_PANEL};border:0px solid {COLOR_BORDER};border-radius:14px;padding:18px;">'
         f'<div style="width:38px;height:38px;border-radius:50%;background:{bg_color};display:flex;align-items:center;justify-content:center;margin-bottom:10px;">{icon_svg}</div>'
         f'<div style="font-size:13px;color:{COLOR_MUTED};">{title}</div>'
         f'<div style="font-size:20px;font-weight:700;color:{value_color or COLOR_TEXT};margin-top:2px;">{value}</div>'
@@ -144,43 +118,6 @@ def render_icon_kpi_card(col, title, value, subtitle, icon_name, value_color=Non
     )
     with col:
         st.markdown(html, unsafe_allow_html=True)
-
-
-def render_status_table(status_col_label, status_rows, value_columns, status_colors, total_row=None) -> None:
-    """Tableau avec puce coloree par statut + colonnes numeriques alignees a droite.
-
-    status_rows: liste de (label_statut, [valeurs deja formatees en str, ...])
-    """
-    columns_template = f"2fr {' '.join(['1fr'] * len(value_columns))}"
-    header_cells = f'<div style="font-size:12px;color:{COLOR_MUTED};font-weight:600;">{status_col_label}</div>'
-    for label in value_columns:
-        header_cells += f'<div style="font-size:12px;color:{COLOR_MUTED};font-weight:600;text-align:right;">{label}</div>'
-    header_html = f'<div style="display:grid;grid-template-columns:{columns_template};gap:16px;padding:0 4px 10px 4px;border-bottom:1px solid #eef1f5;">{header_cells}</div>'
-
-    rows_html = ""
-    for status_label, values in status_rows:
-        dot_color = status_colors.get(status_label, COLOR_MUTED)
-        cells = (
-            f'<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:{COLOR_TEXT};">'
-            f'<span style="width:9px;height:9px;border-radius:50%;background:{dot_color};flex-shrink:0;"></span>'
-            f'<span>{status_label}</span></div>'
-        )
-        for value in values:
-            cells += f'<div style="text-align:right;font-size:14px;color:{COLOR_TEXT};">{value}</div>'
-        rows_html += f'<div style="display:grid;grid-template-columns:{columns_template};gap:16px;align-items:center;padding:12px 4px;border-bottom:1px solid #f1f5f9;">{cells}</div>'
-
-    total_html = ""
-    if total_row is not None:
-        total_label, total_values = total_row
-        cells = f'<div style="font-weight:700;color:{COLOR_INFO};">{total_label}</div>'
-        for value in total_values:
-            cells += f'<div style="text-align:right;font-weight:700;color:{COLOR_INFO};">{value}</div>'
-        total_html = f'<div style="display:grid;grid-template-columns:{columns_template};gap:16px;align-items:center;padding:12px 4px 4px 4px;">{cells}</div>'
-
-    st.markdown(
-        f'<div style="background:{COLOR_PANEL};border:1px solid {COLOR_BORDER};border-radius:14px;padding:16px 20px;">{header_html}{rows_html}{total_html}</div>',
-        unsafe_allow_html=True,
-    )
 
 
 # === COULEURS D'ECART A LA LIGNE =================================================

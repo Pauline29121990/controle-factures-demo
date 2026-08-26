@@ -1,0 +1,14 @@
+
+
+[theme]
+# Couleurs principales
+backgroundColor = "#F4F7FB"       # Fond principal — slate-900 profond
+secondaryBackgroundColor = "#d3d6da"  # Sidebars, cards — slate-800
+primaryColor = "#1c4b5f"          # Accents, boutons, liens — sky-400 (contraste net sur fond sombre)
+textColor = "#172033"             # Texte principal — slate-200 (doux, non agressif)
+
+# Typographie
+font = "sans serif"
+
+[server]
+port = 8501

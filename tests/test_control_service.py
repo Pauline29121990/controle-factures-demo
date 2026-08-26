@@ -13,10 +13,11 @@ def _resultat_demo():
 
 def test_build_resultat_covers_all_scenario_lines():
     resultat = _resultat_demo()
+    nb_conformes = sum(1 for l in resultat.lignes if l.statut == Statut.CONFORME)
 
-    assert resultat.nb_lignes == 8
-    assert resultat.nb_conformes == 2  # DEMO-BRO-001 et la 1re occurrence de DEMO-EAR-006
-    assert resultat.nb_anomalies == 4  # quantite, poids hors tolerance, prix, sans correspondance
+    assert len(resultat.lignes) == 8
+    assert nb_conformes == 2  # DEMO-BRO-001 et la 1re occurrence de DEMO-EAR-006
+    assert len(resultat.lignes_anomalies) == 4  # quantite, poids hors tolerance, prix, sans correspondance
 
 
 def test_statut_global_en_attente_tant_que_les_anomalies_ne_sont_pas_traitees():
@@ -41,14 +42,6 @@ def test_apply_decision_ignore_les_lignes_qui_ne_sont_pas_en_anomalie():
     apply_decision(resultat, ligne_conforme.reference, Decision.ACCEPTEE)
 
     assert ligne_conforme.decision == Decision.EN_ATTENTE
-
-
-def test_montant_concerne_ne_porte_que_sur_les_lignes_en_anomalie():
-    resultat = _resultat_demo()
-
-    montant_attendu = sum(l.montant_facture for l in resultat.lignes if l.statut == Statut.ANOMALIE)
-    assert resultat.montant_concerne == montant_attendu
-    assert resultat.montant_concerne > 0
 
 
 def test_reinitialisation_logique_repart_sur_un_scenario_vierge():

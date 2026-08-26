@@ -20,4 +20,4 @@ def test_erp_lines_have_no_real_supplier_name():
     lignes = load_erp_lines()
 
     fournisseurs = {ligne.fournisseur for ligne in lignes}
-    assert fournisseurs == {"Fournisseur Demo A"}
+    assert fournisseurs == {"Fournisseur A"}

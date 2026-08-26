@@ -15,8 +15,11 @@ from src.ui.style_kit import (
     color_diff_px_unit,
     color_diff_qte,
     kpi_card_recap_small,
+    COLOR_PANEL,
+    COLOR_TEXT,
+    COLOR_SUCCESS_KPI
 )
-from src.ui.styles import STATUT_COLORS
+from src.ui.styles import STATUT_COLORS, STATUT_GLOBAL_COLORS_bg, STATUT_GLOBAL_COLORS_text
 
 
 def disclaimer() -> None:
@@ -39,13 +42,23 @@ def format_gap(value: float, formatter) -> tuple[str, str]:
 
 
 def kpi_row(resultat: ResultatControle) -> None:
-    cols = st.columns(5)
-    kpi_card_recap_small(cols[0], "Lignes controlees", str(resultat.nb_lignes))
-    kpi_card_recap_small(cols[1], "Conformes", str(resultat.nb_conformes))
-    kpi_card_recap_small(cols[2], "Anomalies detectees", str(resultat.nb_anomalies))
-    montant = f"{resultat.montant_concerne:,.2f} EUR".replace(",", " ")
-    kpi_card_recap_small(cols[3], "Montant concerne", montant)
-    kpi_card_recap_small(cols[4], "Statut global", resultat.statut_global)
+    cols = st.columns(3)
+    couleur_fond = STATUT_GLOBAL_COLORS_bg.get(resultat.statut_global, COLOR_PANEL)
+    couleur_texte = STATUT_GLOBAL_COLORS_text.get(resultat.statut_global, COLOR_TEXT)
+    kpi_card_recap_small(cols[0], "Statut global", resultat.statut_global, card_bg=couleur_fond, value_color=couleur_texte)
+    nb_anomalies = len(resultat.lignes_anomalies)
+    if nb_anomalies == 0:
+        couleur_fond_anomalies, couleur_texte_anomalies = COLOR_PANEL, COLOR_SUCCESS
+    else:
+        couleur_fond_anomalies, couleur_texte_anomalies = COLOR_PANEL, COLOR_DANGER
+    kpi_card_recap_small(
+        cols[1], "Anomalies detectees", str(nb_anomalies),
+        card_bg=couleur_fond_anomalies, value_color=couleur_texte_anomalies,
+    )
+    kpi_card_recap_small(
+        cols[2], "Ecart total document / ERP", format_amount(resultat.montant_ecart),
+        value_color=COLOR_SUCCESS if abs(resultat.montant_ecart) < 0.005 else COLOR_DANGER
+    )
 
 
 def lignes_to_dataframe(lignes: list[LigneControle]) -> pd.DataFrame:

@@ -67,6 +67,9 @@ class LigneRecalcul:
     """Auto-controle du document : prix declare compare au prix recalcule (poids x cours or + facon)."""
 
     reference: str
+    poids_unitaire_g: float
+    valeur_matiere_eur: float
+    facon_eur: float
     prix_declare: float
     prix_recalcule: float
     ecart_pct: float
@@ -115,26 +118,21 @@ class ResultatControle:
 
     lignes: list[LigneControle] = field(default_factory=list)
 
-    @property
-    def nb_lignes(self) -> int:
-        return len(self.lignes)
-
-    @property
-    def nb_conformes(self) -> int:
-        return sum(1 for ligne in self.lignes if ligne.statut == Statut.CONFORME)
-
-    @property
-    def nb_anomalies(self) -> int:
-        return sum(1 for ligne in self.lignes if ligne.statut == Statut.ANOMALIE)
 
     @property
     def lignes_anomalies(self) -> list[LigneControle]:
         return [ligne for ligne in self.lignes if ligne.statut == Statut.ANOMALIE]
 
     @property
-    def montant_concerne(self) -> float:
-        """Montant facture total des lignes en anomalie (montant potentiellement a corriger)."""
-        return sum(ligne.montant_facture for ligne in self.lignes_anomalies)
+    def montant_ecart(self) -> float:
+        """Ecart entre le montant facture total et le montant ERP total, sur les lignes rapprochees."""
+        montant_facture_total = sum(ligne.montant_facture for ligne in self.lignes)
+        montant_erp_total = sum(
+            ligne.quantite_erp * ligne.prix_erp
+            for ligne in self.lignes
+            if ligne.quantite_erp is not None and ligne.prix_erp is not None
+        )
+        return montant_facture_total - montant_erp_total
 
     @property
     def statut_global(self) -> str:

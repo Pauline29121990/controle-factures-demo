@@ -56,15 +56,19 @@ st.markdown(
 st.markdown("### Ce qui est repris de l'application interne")
 st.markdown(
     """
-- **`src/ui/style_kit.py`** : cartes KPI, tableau a puces colorees et coloration des ecarts
-  a la ligne — copie du module de style de l'appli reelle (purement visuel, aucune donnee).
+- **`src/ui/style_kit.py`** : cartes KPI et coloration des ecarts a la ligne — copie du module
+  de style de l'appli reelle (purement visuel, aucune donnee).
+- **Decision integree au tableau** : la decision (acceptee / refusee) se modifie directement
+  dans un tableau editable (`st.data_editor` + colonne liste deroulante), avec des boutons
+  "tout accepter / tout refuser" — le meme principe que l'editeur de decisions de l'appli
+  interne.
 - **Technique du parseur** : recherche floue des colonnes par mots-cles, detection automatique
   de la ligne d'entete, lecture tolerante des nombres (`,` ou `.`) — le meme principe que les
   parseurs reels, applique ici a un format de fichier generique plutot qu'a un fournisseur
   precis.
-- **Structure de la page de controle** : "Ce que dit le document" → "Ce que l'application
-  recalcule" → "Ce qu'il y a dans l'ERP" → "Comparaison" → "Recap a la ligne" — le meme
-  enchainement que l'ecran de controle de l'application interne.
+- **Structure de la page Resultats** : synthese → comparaison avec la commande ERP → detail du
+  recalcul matiere/facon (replie dans un menu deroulant, pour ne pas alourdir l'ecran principal)
+  → recap a la ligne → anomalies et decision.
     """
 )
 

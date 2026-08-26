@@ -7,7 +7,7 @@ def test_parse_demo_facture_returns_metadata_and_lines():
     lines, metadata = parse_demo_facture(FACTURE_DEMO_PATH)
 
     assert isinstance(metadata, DocumentMetadata)
-    assert metadata.fournisseur == "Fournisseur Demo A"
+    assert metadata.fournisseur == "Fournisseur A"
     assert metadata.cours_or_once_usd > 0
     assert metadata.caratage_pour_mille == 750
 
@@ -26,5 +26,5 @@ def test_parse_demo_facture_computes_total_weight_from_unit_weight():
 def test_parse_demo_facture_has_no_real_supplier_name():
     lines, metadata = parse_demo_facture(FACTURE_DEMO_PATH)
 
-    assert metadata.fournisseur == "Fournisseur Demo A"
-    assert all(line.fournisseur == "Fournisseur Demo A" for line in lines)
+    assert metadata.fournisseur == "Fournisseur A"
+    assert all(line.fournisseur == "Fournisseur A" for line in lines)

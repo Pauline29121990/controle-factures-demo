@@ -6,6 +6,7 @@ import streamlit as st
 
 from src.models.control_models import Decision, Statut
 from src.services.control_service import (
+    apply_decision,
     enregistrer_decision,
     get_erp_lines,
     get_invoice_lines,
@@ -13,7 +14,6 @@ from src.services.control_service import (
     get_receptions,
     get_recalcul_lignes,
     get_resultat,
-    montant_erp_revalorise,
     reinitialiser_demo,
 )
 from src.ui.components import format_amount, format_gap, format_weight, kpi_row, lignes_to_dataframe, style_lignes
@@ -21,10 +21,7 @@ from src.ui.style_kit import (
     COLOR_DANGER,
     COLOR_SUCCESS,
     kpi_card_compa2,
-    kpi_card_compa3,
-    kpi_card_ecart,
-    kpi_card_recap_small,
-    render_status_table,
+    render_icon_kpi_card,
 )
 from src.ui.styles import STATUT_COLORS
 
@@ -42,110 +39,39 @@ invoice_lines = get_invoice_lines()
 erp_lines = get_erp_lines()
 recalcul_lignes = get_recalcul_lignes()
 
-if st.button("↺ Nouvelle facture"):
+if st.button("⟳ Nouvelle facture"):
     reinitialiser_demo()
     st.switch_page("pages/2_controle.py")
 
-st.info(
+st.caption(
     f"""
     **Fournisseur** : {metadata.fournisseur}
     **Commande** : {metadata.commande}
     **Facture** : {invoice_lines[0].facture if invoice_lines else "-"}
     **Cours or (once, USD)** : {metadata.cours_or_once_usd:,.2f}
-    **Caratage** : {metadata.caratage_pour_mille} pour mille
+    **Caratage** : {metadata.caratage_pour_mille}
     """.replace(",", " ")
 )
+
+st.write('---')
 
 # --- Synthese ----------------------------------------------------------------------
 
 kpi_row(resultat)
 
-# --- Ce que dit le document ----------------------------------------------------------
 
-st.subheader("📑 Ce que dit le document fournisseur")
-st.caption("Totaux recuperes directement depuis le fichier importe, sans recalcul applicatif.")
+# --- Comparaison avec la commande ERP ---------------------------------------------
+st.write('---')
+st.subheader("Comparaison avec la commande ERP")
+st.write('')
 
 qte_doc = sum(l.quantite for l in invoice_lines)
 poids_doc = sum(l.poids_g for l in invoice_lines)
 montant_doc = sum(l.quantite * l.prix_unitaire for l in invoice_lines)
 
-c1, c2, c3, c4 = st.columns(4)
-kpi_card_recap_small(c1, "Quantite totale", f"{qte_doc:.0f} pieces")
-kpi_card_recap_small(c2, "Poids total", format_weight(poids_doc))
-kpi_card_recap_small(c3, "Montant total declare", format_amount(montant_doc))
-kpi_card_recap_small(c4, "Cours or (once)", f"{metadata.cours_or_once_usd:,.2f} $".replace(",", " "))
-
-# --- Ce que l'application recalcule (auto-controle) ------------------------------
-
-st.subheader("⚙️ Ce que l'application recalcule")
-st.caption(
-    "Pour chaque reference, le prix declare est compare a un prix theorique = "
-    "poids x cours de l'or (au caratage du document) + facon negociee (issue de l'ERP)."
-)
-
-if not recalcul_lignes:
-    st.info("Aucune reference du document n'a de facon connue dans l'ERP : recalcul impossible.")
-else:
-    recalcul_rows = [
-        {
-            "Reference": l.reference,
-            "Prix declare (EUR)": l.prix_declare,
-            "Prix recalcule (EUR)": l.prix_recalcule,
-            "Ecart (%)": l.ecart_pct,
-            "Statut": l.statut.value,
-        }
-        for l in recalcul_lignes
-    ]
-    recalcul_df = pd.DataFrame(recalcul_rows)
-    styled = recalcul_df.style.format(
-        {"Prix declare (EUR)": "{:.2f}", "Prix recalcule (EUR)": "{:.2f}", "Ecart (%)": "{:+.1f} %"}
-    )
-
-    def _highlight(value: str) -> str:
-        color = STATUT_COLORS.get(value)
-        return f"color:{color};font-weight:700;" if color else ""
-
-    styled = styled.applymap(_highlight, subset=["Statut"])
-    st.dataframe(styled, use_container_width=True, hide_index=True)
-
-    nb_recalcul_anomalies = sum(1 for l in recalcul_lignes if l.statut == Statut.ANOMALIE)
-    if nb_recalcul_anomalies:
-        st.warning(f"{nb_recalcul_anomalies} reference(s) avec un ecart entre prix declare et prix recalcule.")
-    else:
-        st.success("Le prix declare correspond au prix recalcule sur toutes les references.")
-
-# --- Ce qu'il y a dans la commande ERP --------------------------------------------
-
-st.subheader("📌 Ce qu'il y a dans la commande ERP")
-
 qte_erp = sum(l.quantite_commandee for l in erp_lines)
 poids_erp = sum(l.poids_attendu_g for l in erp_lines)
 montant_erp = sum(l.quantite_commandee * l.prix_unitaire_attendu for l in erp_lines)
-
-c1, c2, c3 = st.columns(3)
-kpi_card_recap_small(c1, "Quantite commandee", f"{qte_erp:.0f} pieces")
-kpi_card_recap_small(c2, "Poids attendu", format_weight(poids_erp))
-kpi_card_recap_small(c3, "Montant attendu", format_amount(montant_erp))
-
-with st.expander("Apercu des bons de reception (3e source rapprochee par l'application reelle)"):
-    st.dataframe(
-        [
-            {
-                "Commande": r.commande,
-                "Reference": r.reference,
-                "Qte recue": r.quantite_recue,
-                "Poids recu (g)": r.poids_recu_g,
-                "Date de reception": r.date_reception,
-            }
-            for r in get_receptions()
-        ],
-        use_container_width=True,
-        hide_index=True,
-    )
-
-# --- Comparaison avec la commande ERP ---------------------------------------------
-
-st.subheader("🔎 Comparaison avec la commande ERP")
 
 qte_gap = qte_doc - qte_erp
 poids_gap = poids_doc - poids_erp
@@ -153,27 +79,60 @@ montant_gap = montant_doc - montant_erp
 
 c1, c2, c3 = st.columns(3)
 qte_delta_text, qte_delta_color = format_gap(qte_gap, lambda v: f"{v:.0f} pieces")
-kpi_card_compa2(c1, "Qte facturee", "Qte commandee", f"{qte_doc:.0f}", f"{qte_erp:.0f}", qte_delta_text, qte_delta_color)
+kpi_card_compa2(c1, "Qte facturee", "Qte commandee", f"{qte_doc:.0f}", f"{qte_erp:.0f}", qte_delta_text, qte_delta_color, icon_name="cart")
 poids_delta_text, poids_delta_color = format_gap(poids_gap, format_weight)
-kpi_card_compa2(c2, "Poids document", "Poids commande", format_weight(poids_doc), format_weight(poids_erp), poids_delta_text, poids_delta_color)
+kpi_card_compa2(c2, "Poids document", "Poids commande", format_weight(poids_doc), format_weight(poids_erp), poids_delta_text, poids_delta_color, icon_name="package")
 montant_delta_text, montant_delta_color = format_gap(montant_gap, format_amount)
-kpi_card_compa2(c3, "Montant document", "Montant commande", format_amount(montant_doc), format_amount(montant_erp), montant_delta_text, montant_delta_color)
+kpi_card_compa2(c3, "Montant document", "Montant commande", format_amount(montant_doc), format_amount(montant_erp), montant_delta_text, montant_delta_color, icon_name="moneybag")
 
-st.markdown("")
-c4, c5 = st.columns(2)
-montant_revalorise = montant_erp_revalorise(erp_lines, metadata.caratage_pour_mille, metadata.cours_or_once_usd)
-kpi_card_compa3(
-    c4,
-    "Montant ERP (negocie)",
-    "Montant ERP revalorise",
-    "Ecart",
-    format_amount(montant_erp),
-    format_amount(montant_revalorise),
-    format_amount(montant_revalorise - montant_erp),
-)
-ecart_total_color = COLOR_SUCCESS if abs(montant_gap) < 0.005 else COLOR_DANGER
-kpi_card_ecart(c5, "Ecart total document / ERP", format_amount(montant_gap), ecart_total_color)
-st.caption("« Montant ERP revalorise » : ce que couterait la commande ERP au cours de l'or du document controle.")
+st.write('')
+
+with st.expander("🔍 Voir le detail du recalcul matiere / facon"):
+    st.caption(
+        "Pour chaque reference, le prix declare est compare a un prix theorique = "
+        "poids x cours de l'or (au caratage du document) + facon negociee (issue de l'ERP)."
+    )
+    if not recalcul_lignes:
+        st.info("Aucune reference du document n'a de facon connue dans l'ERP : recalcul impossible.")
+    else:
+        recalcul_rows = [
+            {
+                "Reference": l.reference,
+                "Poids (g)": l.poids_unitaire_g,
+                "Valeur matiere (EUR)": l.valeur_matiere_eur,
+                "Facon (EUR)": l.facon_eur,
+                "Prix declare (EUR)": l.prix_declare,
+                "Prix recalcule (EUR)": l.prix_recalcule,
+                "Ecart (%)": l.ecart_pct,
+                "Statut": l.statut.value,
+            }
+            for l in recalcul_lignes
+        ]
+        recalcul_df = pd.DataFrame(recalcul_rows)
+        styled = recalcul_df.style.format(
+            {
+                "Poids (g)": "{:.2f}",
+                "Valeur matiere (EUR)": "{:.2f}",
+                "Facon (EUR)": "{:.2f}",
+                "Prix declare (EUR)": "{:.2f}",
+                "Prix recalcule (EUR)": "{:.2f}",
+                "Ecart (%)": "{:+.1f} %",
+            }
+        )
+
+        def _highlight(value: str) -> str:
+            color = STATUT_COLORS.get(value)
+            return f"color:{color};font-weight:700;" if color else ""
+
+        styled = styled.applymap(_highlight, subset=["Statut"])
+        st.dataframe(styled, use_container_width=True, hide_index=True)
+        st.caption("Lecture : **Valeur matiere + Facon = Prix recalcule**, compare au prix declare.")
+
+        nb_recalcul_anomalies = sum(1 for l in recalcul_lignes if l.statut == Statut.ANOMALIE)
+        if nb_recalcul_anomalies:
+            st.warning(f"{nb_recalcul_anomalies} reference(s) avec un ecart entre prix declare et prix recalcule.")
+        else:
+            st.success("Le prix declare correspond au prix recalcule sur toutes les references.")
 
 # --- Recap a la ligne --------------------------------------------------------------
 
@@ -181,39 +140,59 @@ st.markdown("### Recap a la ligne")
 df = lignes_to_dataframe(resultat.lignes)
 st.dataframe(style_lignes(df), use_container_width=True, hide_index=True)
 
-# --- Recap des anomalies ------------------------------------------------------------
+# --- Anomalies & decision -----------------------------------------------------------
 
-st.subheader("🚨 Recap des anomalies")
-lignes_a_traiter = [l for l in resultat.lignes if l.statut != Statut.CONFORME]
-if not lignes_a_traiter:
+st.subheader("🚨 Anomalies & decision")
+anomalies = resultat.lignes_anomalies
+if not anomalies:
     st.success("Aucune anomalie : toutes les lignes sont conformes.")
 else:
-    status_rows = [(l.statut.value, [l.reference, l.commentaire]) for l in lignes_a_traiter]
-    render_status_table(
-        status_col_label="Statut",
-        status_rows=status_rows,
-        value_columns=["Reference", "Detail"],
-        status_colors=STATUT_COLORS,
+    st.caption(
+        "Decision modifiable directement dans le tableau, ligne par ligne - "
+        "comme dans l'application interne."
     )
 
-# --- Decision --------------------------------------------------------------------
+    revision = st.session_state.get("decision_editor_revision", 0)
+    bulk_col1, bulk_col2 = st.columns(2)
+    tout_accepter = bulk_col1.button("✅ Tout accepter", use_container_width=True)
+    tout_refuser = bulk_col2.button("❌ Tout refuser", use_container_width=True)
+    if tout_accepter or tout_refuser:
+        decision_en_masse = Decision.ACCEPTEE if tout_accepter else Decision.REFUSEE
+        for ligne in anomalies:
+            apply_decision(resultat, ligne.reference, decision_en_masse)
+            enregistrer_decision(ligne.reference, decision_en_masse)
+        revision += 1
+        st.session_state["decision_editor_revision"] = revision
 
-anomalies = resultat.lignes_anomalies
-if anomalies:
-    st.subheader("✅ Decision")
-    st.caption("Pour chaque anomalie, accepte ou refuse l'ecart constate - comme le ferait un controleur.")
-    ordre_decisions = [Decision.EN_ATTENTE, Decision.ACCEPTEE, Decision.REFUSEE]
-    for ligne in anomalies:
-        st.markdown(f"**{ligne.reference}** — {ligne.libelle}")
-        choix = st.radio(
-            f"Decision pour {ligne.reference}",
-            options=[d.value for d in ordre_decisions],
-            index=ordre_decisions.index(ligne.decision),
-            horizontal=True,
-            key=f"decision_{ligne.reference}",
-            label_visibility="collapsed",
-        )
-        enregistrer_decision(ligne.reference, Decision(choix))
+    decision_df = pd.DataFrame(
+        [
+            {
+                "Reference": l.reference,
+                "Libelle": l.libelle,
+                "Commentaire": l.commentaire,
+                "Decision": l.decision.value,
+            }
+            for l in anomalies
+        ]
+    )
+    edited = st.data_editor(
+        decision_df,
+        hide_index=True,
+        use_container_width=True,
+        disabled=["Reference", "Libelle", "Commentaire"],
+        column_config={
+            "Decision": st.column_config.SelectboxColumn(
+                "Decision",
+                options=[d.value for d in (Decision.EN_ATTENTE, Decision.ACCEPTEE, Decision.REFUSEE)],
+                required=True,
+            )
+        },
+        key=f"decision_editor_{revision}",
+    )
+    for _, row in edited.iterrows():
+        decision = Decision(row["Decision"])
+        apply_decision(resultat, row["Reference"], decision)
+        enregistrer_decision(row["Reference"], decision)
 
     st.markdown(f"### Statut global : {resultat.statut_global}")
 

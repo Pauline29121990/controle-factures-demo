@@ -1,7 +1,7 @@
 commande,reference,libelle,fournisseur,quantite_commandee,poids_attendu_g,prix_unitaire_attendu,facon_attendue_eur
-DEMO-CMD-2026-001,DEMO-BRO-001,Broche demo,Fournisseur Demo A,10,30.0,167.72,8.00
-DEMO-CMD-2026-001,DEMO-COL-002,Collier demo,Fournisseur Demo A,6,36.0,334.45,15.00
-DEMO-CMD-2026-001,DEMO-BRA-003,Bracelet demo,Fournisseur Demo A,8,39.2,278.87,10.00
-DEMO-CMD-2026-001,DEMO-RIN-004,Bague demo,Fournisseur Demo A,12,21.6,117.81,6.00
-DEMO-CMD-2026-001,DEMO-CHA-005,Chaine demo,Fournisseur Demo A,6,48.0,437.93,12.00
-DEMO-CMD-2026-001,DEMO-EAR-006,Boucles demo,Fournisseur Demo A,4,6.0,84.86,5.00
+DEMO-CMD-2026-001,DEMO-BRO-001,Broche demo,Fournisseur A,10,30.0,167.72,8.00
+DEMO-CMD-2026-001,DEMO-COL-002,Collier demo,Fournisseur A,6,36.0,334.45,15.00
+DEMO-CMD-2026-001,DEMO-BRA-003,Bracelet demo,Fournisseur A,8,39.2,278.87,10.00
+DEMO-CMD-2026-001,DEMO-RIN-004,Bague demo,Fournisseur A,12,21.6,117.81,6.00
+DEMO-CMD-2026-001,DEMO-CHA-005,Chaine demo,Fournisseur A,6,48.0,437.93,12.00
+DEMO-CMD-2026-001,DEMO-EAR-006,Boucles demo,Fournisseur A,4,6.0,84.86,5.00
